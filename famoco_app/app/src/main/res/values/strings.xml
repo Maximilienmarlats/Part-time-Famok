@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Famoco Appel</string>
+    <string name="loading">Chargement…</string>
+    <string name="cancel">Annuler</string>
+    <string name="cancel_upper">ANNULER</string>
+    <string name="close_dialog">Fermer</string>
+
+    <!-- Initialisation -->
+    <string name="init_title">Famoco Appel</string>
+    <string name="init_loading">Identification du terminal n°%1$d…</string>
+    <string name="retry">RÉESSAYER</string>
+    <string name="settings">RÉGLAGES</string>
+    <string name="pin_title">Code d\'accès aux réglages</string>
+    <string name="pin_wrong">Code incorrect</string>
+    <string name="pin_wrong_left">Code incorrect (encore %1$d essai(s) avant verrouillage)</string>
+    <string name="pin_locked">Trop de codes faux : réglages verrouillés pendant %1$d min</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages du terminal</string>
+    <string name="settings_server_url">Adresse du serveur Famoco</string>
+    <string name="settings_server_hint">https://famoco.campus.example</string>
+    <string name="settings_famoco_id">Identifiant du Famoco (FAM-001 → 1)</string>
+    <string name="settings_device_token">Jeton du terminal</string>
+    <string name="settings_token_kept">Jeton enregistré (laisser vide pour le garder)</string>
+    <string name="settings_token_again">Adresse du serveur modifiée : saisissez à nouveau le jeton du terminal (le jeton enregistré n\'est jamais envoyé à une nouvelle adresse).</string>
+    <string name="settings_admin_pin">Code d\'accès aux réglages (6 chiffres minimum)</string>
+    <string name="settings_test">TESTER</string>
+    <string name="settings_save">ENREGISTRER</string>
+    <string name="settings_invalid">Adresse du serveur (https://) et identifiant Famoco obligatoires.</string>
+    <string name="settings_testing">Test en cours…</string>
+    <string name="settings_test_ok">Connecté : %1$s · salle %2$s</string>
+    <string name="settings_test_ko">Échec : %1$s</string>
+    <string name="settings_hint">Pour revenir ici plus tard : appui long sur le nom du terminal (écran de choix).</string>
+
+    <!-- Choix de l'activité -->
+    <string name="terminal_header">%1$s · Salle %2$s</string>
+    <string name="choice_today">Aujourd\'hui · %1$s</string>
+    <string name="choice_auto_next">Connexion automatique à %1$s : « %2$s »</string>
+    <string name="choice_empty">Aucune activité dans cette salle ce jour-là.</string>
+    <string name="choice_start">COMMENCER L\'APPEL</string>
+    <string name="choice_resume">REPRENDRE L\'APPEL</string>
+    <string name="start_short">COMMENCER</string>
+    <string name="resume_short">REPRENDRE</string>
+    <string name="choice_confirm">%1$s\n%2$s\n\nVérifiez qu\'il s\'agit bien de la séance en cours.</string>
+    <string name="choice_already_closed">L\'appel de cette activité est déjà terminé.</string>
+    <string name="refresh">ACTUALISER</string>
+    <string name="badge_suggested">EN COURS</string>
+    <string name="badge_open">APPEL OUVERT</string>
+    <string name="badge_closed">APPEL TERMINÉ</string>
+    <string name="start_failed">Impossible de commencer l\'appel</string>
+
+    <!-- Appel -->
+    <string name="call_subtitle">Salle %1$s · %2$s</string>
+    <string name="count_registered">INSCRITS</string>
+    <string name="count_present">PRÉSENTS</string>
+    <string name="count_pending">NON SCANNÉS</string>
+    <string name="scan_idle">Présentez une carte étudiante</string>
+    <string name="scan_idle_hint">Approchez la carte du dos du terminal</string>
+    <string name="scan_checking">Vérification…</string>
+    <string name="scan_accepted">✓ CARTE VALIDÉE</string>
+    <string name="scan_already">⚠ DÉJÀ SCANNÉ</string>
+    <string name="scan_not_registered">⚠ ÉTUDIANT NON INSCRIT</string>
+    <string name="scan_unknown">✕ CARTE INCONNUE</string>
+    <string name="scan_unknown_detail">Cette carte n\'est associée à aucun étudiant.\n(%1$s)</string>
+    <string name="scan_session_closed">APPEL TERMINÉ</string>
+    <string name="scan_not_saved">SCAN NON ENREGISTRÉ</string>
+    <string name="scan_accepted_late">✓ VALIDÉE · EN RETARD</string>
+    <string name="scan_queued">✓ ENREGISTRÉE HORS LIGNE</string>
+    <string name="scan_queued_detail">Pas de réseau : la présence est gardée sur le terminal et sera transmise automatiquement, avec l\'heure de lecture.</string>
+    <string name="scan_queued_already">Cette carte est déjà enregistrée sur le terminal, en attente d\'envoi.</string>
+    <string name="scan_queue_full">Trop de cartes en attente d\'envoi : rétablissez le réseau.</string>
+    <string name="queue_status">⟳ %1$d scan(s) hors ligne en attente d\'envoi</string>
+    <string name="queue_sent">%1$d scan(s) hors ligne transmis</string>
+    <string name="queue_refused_title">Scans hors ligne refusés</string>
+    <string name="queue_refused">%1$d carte(s) lue(s) hors ligne n\'ont pas été acceptées par le serveur (appel terminé depuis trop longtemps, carte inconnue ou étudiant non inscrit). À corriger depuis l\'administration si besoin.</string>
+    <string name="finish_queue_title">Cartes hors ligne non transmises</string>
+    <string name="finish_queue_pending">%1$d carte(s) lue(s) hors ligne n\'ont pas encore été envoyées au serveur.\n\nRétablissez le réseau puis terminez l\'appel : sinon ces étudiants seraient comptés absents. L\'appel reste ouvert.</string>
+    <string name="list_late">"  (retard %1$d min)"</string>
+    <string name="list_manual">"  (sans carte)"</string>
+    <string name="list_left">"  (sorti)"</string>
+    <string name="badge_prompt_title">Badge encadrant</string>
+    <string name="badge_prompt_message">Présentez votre badge encadrant au dos du terminal pour %1$s.</string>
+    <string name="badge_reason_open">ouvrir l\'appel</string>
+    <string name="badge_reason_close">terminer l\'appel</string>
+    <string name="badge_reason_manual">valider la présence de %1$s sans carte</string>
+    <string name="call_manual">SANS CARTE</string>
+    <string name="manual_title">Présence sans carte</string>
+    <string name="manual_search_message">Carte oubliée ou illisible : tapez une partie du nom de l\'étudiant (vide = tous les non-scannés).</string>
+    <string name="manual_search_hint">Nom de l\'étudiant</string>
+    <string name="manual_search">RECHERCHER</string>
+    <string name="manual_choose">Choisir l\'étudiant</string>
+    <string name="manual_none">Aucun étudiant non scanné ne correspond.</string>
+    <string name="manual_failed">PRÉSENCE NON VALIDÉE</string>
+    <string name="exit_mode_on">MODE SORTIE</string>
+    <string name="exit_mode_off">MODE ENTRÉE</string>
+    <string name="scan_idle_exit">SORTIE : présentez la carte</string>
+    <string name="scan_idle_exit_hint">Pointage de sortie en cours. Touchez MODE ENTRÉE pour revenir à l\'appel.</string>
+    <string name="exit_ok">✓ SORTIE ENREGISTRÉE</string>
+    <string name="exit_early">⚠ DÉPART ANTICIPÉ</string>
+    <string name="exit_refused">SORTIE NON ENREGISTRÉE</string>
+    <string name="exit_not_saved">SORTIE NON ENREGISTRÉE</string>
+    <string name="call_list">LISTE</string>
+    <string name="call_finish">TERMINER L\'APPEL</string>
+    <string name="list_title">Présents : %1$d / %2$d</string>
+    <string name="finish_title">Terminer l\'appel ?</string>
+    <string name="finish_message">%1$d étudiant(s) ont scanné leur carte.\n%2$d étudiant(s) n\'ont pas scanné et seront marqués ABSENTS.\n\nCette action est définitive.</string>
+    <string name="finish_confirm">TERMINER</string>
+    <string name="finish_failed">L\'appel n\'a pas été terminé</string>
+    <string name="finish_failed_hint">Aucune donnée n\'a été perdue : l\'appel reste ouvert. Réessayez.</string>
+    <string name="leave_title">Quitter l\'écran d\'appel ?</string>
+    <string name="leave_message">L\'appel n\'est PAS terminé : il reste ouvert et pourra être repris depuis ce terminal.</string>
+    <string name="stay">RESTER</string>
+    <string name="leave">QUITTER</string>
+
+    <!-- Résumé -->
+    <string name="summary_title">Appel terminé</string>
+    <string name="summary_present">PRÉSENTS</string>
+    <string name="summary_absent">ABSENTS</string>
+    <string name="summary_saved">Résultat enregistré sur le serveur.</string>
+    <string name="summary_still_open">Attention : cet appel est encore ouvert sur le serveur.</string>
+    <string name="summary_new">NOUVEL APPEL</string>
+</resources>

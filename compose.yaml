@@ -1,0 +1,137 @@
+# Démarrage : python3 scripts/init_env.py && docker compose up --build
+x-hardening: &hardening
+  read_only: true                       # système de fichiers en lecture seule, sauf le volume de données
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  # API {EPITECH.} fictive. En déploiement réel : supprimer ce service et pointer
+  # EPITECH_API_URL du service famoco vers la vraie API.
+  epitech:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: docker/epitech.Dockerfile
+    ports:
+      - "127.0.0.1:${EPITECH_PORT:-8001}:8000"
+    environment:
+      DATA_DIR: /app/data
+      SEED_DEMO: ${SEED_DEMO:-true}
+      CORS_ORIGINS: http://localhost:${FAMOCO_PORT:-8000},http://127.0.0.1:${FAMOCO_PORT:-8000}
+      API_KEYS: ${ADMIN_API_KEY:?ADMIN_API_KEY manquante - lancer python3 scripts/init_env.py}
+      # Lecture seule : le serveur Famoco, et l'auditeur quand il consulte l'admin (EPITECH fictif uniquement).
+      READONLY_API_KEYS: ${EPITECH_API_KEY:?EPITECH_API_KEY manquante - lancer python3 scripts/init_env.py},${AUDITOR_API_KEY:-}
+      API_DOCS: ${API_DOCS:-true}
+    volumes:
+      - epitech-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  famoco:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: docker/famoco.Dockerfile
+    ports:
+      # FAMOCO_BIND=0.0.0.0 pour que les terminaux Famoco du réseau local puissent joindre le serveur.
+      - "${FAMOCO_BIND:-127.0.0.1}:${FAMOCO_PORT:-8000}:8000"
+    environment:
+      DATA_DIR: /app/data
+      SEED_DEMO: ${SEED_DEMO:-true}
+      EPITECH_API_URL: http://epitech:8000                          # réseau Docker interne
+      EPITECH_PUBLIC_URL: http://localhost:${EPITECH_PORT:-8001}    # pour l'admin dans le navigateur
+      ADMIN_API_KEYS: ${ADMIN_API_KEY:?ADMIN_API_KEY manquante - lancer python3 scripts/init_env.py}
+      EPITECH_API_KEY: ${EPITECH_API_KEY:?EPITECH_API_KEY manquante - lancer python3 scripts/init_env.py}
+      AUDITOR_API_KEYS: ${AUDITOR_API_KEY:-}
+      AUDIT_KEY: ${AUDIT_KEY:?AUDIT_KEY manquante - lancer python3 scripts/init_env.py}
+      LIVE_MAX_SECONDS: ${LIVE_MAX_SECONDS:-900}
+      SCAN_EARLY_MINUTES: ${SCAN_EARLY_MINUTES:-15}                 # activité suggérée N min avant son début
+      LATE_AFTER_MINUTES: ${LATE_AFTER_MINUTES:-10}                 # scan après N min = présence « en retard »
+      OFFLINE_GRACE_HOURS: ${OFFLINE_GRACE_HOURS:-24}               # scans hors ligne acceptés N h après la fin de l'appel
+      ABSENCE_ALERT_THRESHOLD: ${ABSENCE_ALERT_THRESHOLD:-3}        # absences non justifiées -> e-mail (0 = désactivé)
+      ABSENCE_ALERT_WINDOW_DAYS: ${ABSENCE_ALERT_WINDOW_DAYS:-30}
+      ABSENCE_ALERT_COOLDOWN_DAYS: ${ABSENCE_ALERT_COOLDOWN_DAYS:-7}
+      PEDAGO_EMAIL: ${PEDAGO_EMAIL:-}
+      ALERT_TIMEZONE: ${ALERT_TIMEZONE:-Indian/Reunion}
+      SMTP_HOST: ${SMTP_HOST:-}                                      # vide = alertes enregistrées, aucun e-mail envoyé
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SUPERVISOR_BADGE_REQUIRED: ${SUPERVISOR_BADGE_REQUIRED:-false}  # true : badge encadrant pour ouvrir / terminer / valider sans carte
+      EARLY_LEAVE_MINUTES: ${EARLY_LEAVE_MINUTES:-10}
+      FLEET_SILENT_HOURS: ${FLEET_SILENT_HOURS:-2}
+      FLEET_LOW_BATTERY: ${FLEET_LOW_BATTERY:-20}
+      FLEET_LOOKAHEAD_HOURS: ${FLEET_LOOKAHEAD_HOURS:-3}
+      MIN_APP_VERSION: ${MIN_APP_VERSION:-}
+      JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-60}            # tâches de fond (fermeture auto, e-mails, récap)
+      AUTO_CLOSE_AFTER_MINUTES: ${AUTO_CLOSE_AFTER_MINUTES:-30}     # appel oublié terminé N min après la fin ; 0 = jamais
+      FLEET_REPORT_WEEKDAY: ${FLEET_REPORT_WEEKDAY:-1}              # récap du parc publié sur le tableau de bord ; 0 = jamais
+      FLEET_REPORT_HOUR: ${FLEET_REPORT_HOUR:-8}
+      QR_START_REQUIRED: ${QR_START_REQUIRED:-false}                # true : l'appel s'ouvre après le scan du QR-code envoyé au responsable
+      PUBLIC_URL: ${PUBLIC_URL:-}                                    # adresse du serveur vue des téléphones (lien du QR-code), en https://
+      API_DOCS: ${API_DOCS:-true}
+      HSTS: ${HSTS:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      # Seul le proxy HTTPS (IP fixe ci-dessous) peut annoncer l'IP du client (X-Forwarded-For) : personne d'autre ne
+      # peut usurper une adresse pour contourner la limite d'échecs par IP ni fausser le journal d'audit.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.30.255.2}   # = PROXY_IP (à changer ensemble)
+    volumes:
+      - famoco-data:/app/data
+    networks: [default, proxy]
+    depends_on:
+      epitech:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Proxy HTTPS (facultatif) : docker compose --profile https up -d   — voir docs/SECURITE.md.
+  # Avec ce profil : garder FAMOCO_BIND=127.0.0.1, mettre HSTS=true, ALLOWED_HOSTS=$DOMAIN et PUBLIC_URL=https://$DOMAIN.
+  # Famoco voit la vraie IP des clients : il ne croit X-Forwarded-For que de Caddy (PROXY_IP, réseau « proxy »).
+  https:
+    image: caddy:2.11.8-alpine                 # à tenir à jour (correctifs TLS / HTTP)
+    profiles: ["https"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks:
+      proxy:
+        ipv4_address: ${PROXY_IP:-172.30.255.2}
+    depends_on:
+      famoco:
+        condition: service_healthy
+
+networks:
+  # Réseau du seul proxy HTTPS -> Famoco, avec une IP fixe pour Caddy (FORWARDED_ALLOW_IPS). Changer PROXY_SUBNET /
+  # PROXY_IP si cette plage est déjà utilisée sur la machine.
+  proxy:
+    ipam:
+      config:
+        - subnet: ${PROXY_SUBNET:-172.30.255.0/29}
+
+volumes:
+  epitech-data:
+  famoco-data:
+  caddy-data:
+  caddy-config:

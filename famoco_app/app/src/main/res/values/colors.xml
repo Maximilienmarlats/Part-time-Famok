@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="idle">#101C32</color>
+    <color name="processing">#22324C</color>
+    <color name="ok">#1E8E4E</color>
+    <color name="warning">#C76A0A</color>
+    <color name="error">#C8372D</color>
+    <color name="offline">#5B667A</color>
+    <color name="queued">#2D5BC7</color>
+    <color name="exit_mode">#4B2E83</color>
+    <color name="accent">#305DEB</color>
+    <color name="danger">#C8372D</color>
+    <color name="text_muted">#6D788B</color>
+    <color name="screen">#F5F7FA</color>
+    <color name="selected_row">#DCE6FD</color>
+    <color name="badge">#E8EEFE</color>
+</resources>

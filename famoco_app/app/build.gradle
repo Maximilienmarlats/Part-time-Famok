@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'fr.epitech.famoco.presence'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'fr.epitech.famoco.presence'
+        minSdk 23          // Famoco FX200 : Android 6.0 (API 23)
+        targetSdk 23       // comportement Android 6 partout (même sur émulateur récent) ; voir docs/FAMOCO_APP.md
+        versionCode 4
+        versionName '0.4.0'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'   // debug et release peuvent coexister sur un appareil de test
+        }
+        release {
+            minifyEnabled false
+            // Signature : configurer un keystore d'équipe HORS du dépôt (voir docs/FAMOCO_APP.md).
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        // Application distribuée par FMS / adb, pas par Google Play : targetSdk 23 est voulu.
+        disable 'ExpiredTargetSdkVersion', 'OldTargetApi'
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    // Aucune dépendance d'exécution : SDK Android uniquement (NFC, HttpURLConnection, org.json).
+    testImplementation 'junit:junit:4.13.2'
+    // org.json d'Android n'est qu'un stub dans les tests JVM : implémentation réelle pour les tests.
+    testImplementation 'org.json:json:20231013'
+}

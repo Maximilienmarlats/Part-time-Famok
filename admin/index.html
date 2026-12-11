@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c32"><meta name="description" content="Administration interne du simulateur Famoco et EPITECH.">
+  <title>Famoco · Administration</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <aside id="sidebar" class="sidebar">
+    <a class="brand" href="#overview" aria-label="Famoco, vue d’ensemble"><span class="brand-mark">f<span>.</span></span><span>famoco<span class="brand-sub">CAMPUS MANAGER</span></span></a>
+    <div class="workspace"><span class="workspace-icon" data-icon="building"></span><div>Campus Saint-Denis<small>Environnement fictif</small></div></div>
+    <p class="nav-label">ESPACE DE GESTION</p>
+    <nav id="navigation" aria-label="Navigation principale"></nav>
+    <div class="sidebar-bottom"><div class="workspace-note"><span data-icon="layers"></span><strong>Un campus, une vue d’ensemble.</strong><p>Terminaux, planning et inscriptions réunis.</p></div><div class="profile"><span class="avatar">AD</span><div>Administration<small>Espace interne</small></div><span data-icon="shield"></span></div></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><span data-icon="menu"></span></button><span class="muted">Espace interne</span><span class="separator">/</span><strong id="breadcrumb-page">Vue d’ensemble</strong></div><div class="top-right"><span id="mode-label" class="mode-label">Données fictives</span><span class="top-divider"></span><button id="logout-button" class="button subtle" hidden>Se déconnecter</button><span class="avatar small">AD</span></div></header>
+    <main id="main" tabindex="-1">
+      <div class="page-heading"><div><div class="eyebrow">ADMINISTRATION DU CAMPUS</div><h1 id="page-title">Vue d’ensemble</h1><p id="page-subtitle">Les informations du campus, au même endroit.</p></div><button id="add-button" class="button primary"><span data-icon="plus"></span><span id="add-label">Nouvelle inscription</span></button></div>
+      <div id="connection-message" role="status"></div>
+      <div class="toolbar"><div class="toolbar-left"><button id="prev-day" class="icon-button" aria-label="Jour précédent" title="Jour précédent"><span data-icon="chevL"></span></button><div class="date-control"><span data-icon="calendar"></span><input id="day" type="date" aria-label="Journée affichée" value="2026-10-05"><span class="timezone">UTC+4</span></div><button id="next-day" class="icon-button" aria-label="Jour suivant" title="Jour suivant"><span data-icon="chevR"></span></button><button id="today-button" class="button subtle">Aujourd’hui</button><span id="demo-note" class="date-note">Démo · 5 et 6 octobre 2026</span></div><button id="refresh-button" class="button subtle"><span data-icon="refresh"></span>Actualiser</button></div>
+      <section id="content" aria-label="Données du campus"><div class="loading">Chargement des données…</div></section>
+      <footer class="page-footer"><span><span class="footer-mark">f.</span> Famoco × EPITECH fictif</span><span id="sync-label">Chargement…</span></footer>
+    </main>
+  </div>
+  <dialog id="detail-dialog" class="detail-dialog"><div id="detail-content"></div></dialog>
+  <dialog id="form-dialog" class="form-dialog"><form id="record-form"><header class="dialog-heading"><div><div class="eyebrow">GESTION DU CAMPUS</div><h2 id="form-title">Ajouter</h2></div><button class="icon-button" type="button" data-close="form-dialog" aria-label="Fermer"><span data-icon="x"></span></button></header><div id="form-fields" class="form-fields"></div><p id="form-error" class="form-error" role="alert"></p><div id="form-mode-note" class="form-mode-note"></div><footer class="dialog-actions"><button type="button" class="button" data-close="form-dialog">Annuler</button><button type="submit" id="save-button" class="button primary">Enregistrer</button></footer></form></dialog>
+  <dialog id="delete-dialog" class="form-dialog small-dialog"><div class="dialog-heading"><h2>Supprimer ce Famoco ?</h2></div><p>Le terminal sera retiré du parc. La salle et ses inscriptions seront conservées.</p><p class="form-error" id="delete-error" role="alert"></p><div class="dialog-actions"><button class="button" data-close="delete-dialog">Annuler</button><button class="button danger" id="confirm-delete">Supprimer</button></div></dialog>
+  <dialog id="login-dialog" class="form-dialog small-dialog"><form id="login-form"><header class="dialog-heading"><div><div class="eyebrow">ACCÈS SÉCURISÉ</div><h2>Connexion à l’administration</h2></div></header><div class="form-fields"><label>Clé d’administration<input id="login-key" name="key" type="password" autocomplete="current-password" required minlength="32" spellcheck="false"></label></div><p class="form-mode-note">Valeur <code>ADMIN_API_KEY</code> du fichier <code>.env</code> du serveur. Gardée pour cet onglet seulement.</p><p id="login-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="submit" id="login-button" class="button primary">Se connecter</button></div></form></dialog>
+  <dialog id="correct-dialog" class="form-dialog small-dialog"><form id="correct-form"><header class="dialog-heading"><div><div class="eyebrow">CORRIGER UNE PRÉSENCE</div><h2 id="correct-title">Étudiant</h2></div><button class="icon-button" type="button" data-close="correct-dialog" aria-label="Fermer"><span data-icon="x"></span></button></header><div class="form-fields"><label>Nouvel état<select id="correct-status" required></select></label><label>Motif<input id="correct-reason" required minlength="3" maxlength="300" placeholder="Ex. certificat médical reçu le 06/10"></label></div><p class="form-mode-note">La correction s’ajoute à l’historique de l’appel et apparaît dans le journal d’audit (sans le motif).</p><p id="correct-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button" data-close="correct-dialog">Annuler</button><button type="submit" id="correct-save" class="button primary">Enregistrer</button></div></form></dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="#FFFFFF" android:orientation="vertical" android:padding="12dp">
+        <TextView android:id="@+id/call_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="2" android:textColor="#152238" android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:id="@+id/call_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/text_muted" android:textSize="15sp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/count_registered" style="@style/CountNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="–" />
+                <TextView style="@style/CountLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/count_registered" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/count_present" style="@style/CountNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="–" android:textColor="@color/ok" />
+                <TextView style="@style/CountLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/count_present" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/count_pending" style="@style/CountNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="–" />
+                <TextView style="@style/CountLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/count_pending" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/result_panel" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:background="@color/idle" android:gravity="center"
+        android:orientation="vertical" android:padding="16dp">
+        <ImageView android:id="@+id/result_icon" android:layout_width="96dp" android:layout_height="96dp"
+            android:contentDescription="@null" android:src="@drawable/ic_nfc" />
+        <TextView android:id="@+id/result_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:id="@+id/result_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="22sp" />
+        <TextView android:id="@+id/result_message" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center" android:textColor="#E6FFFFFF" android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/reader_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="#FFF1E3" android:gravity="center" android:textColor="#94521A" android:textSize="14sp" />
+
+    <!-- Rempli uniquement par la version debug de DebugTools (panneau de simulation). -->
+    <FrameLayout android:id="@+id/debug_container" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:visibility="gone" />
+
+    <!-- v4 : présence sans carte (encadrant) et pointage de sortie (si l'activité l'a activé). -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="#FFFFFF" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp"
+        android:paddingTop="8dp">
+        <Button android:id="@+id/call_manual" style="@style/SecondaryButton" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/call_manual" />
+        <Button android:id="@+id/call_exit_mode" style="@style/SecondaryButton" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/exit_mode_on"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="#FFFFFF" android:orientation="horizontal" android:padding="8dp">
+        <Button android:id="@+id/call_list" style="@style/SecondaryButton" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/call_list" />
+        <Button android:id="@+id/call_finish" style="@style/BigButton" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="2" android:backgroundTint="@color/danger"
+            android:text="@string/call_finish" />
+    </LinearLayout>
+</LinearLayout>

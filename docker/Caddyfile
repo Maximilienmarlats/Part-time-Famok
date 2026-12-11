@@ -1,0 +1,19 @@
+# Proxy HTTPS devant Famoco (profil compose « https ») : docker compose --profile https up -d
+# DOMAIN=famoco.campus.example dans .env. Certificat automatique (Let's Encrypt) si le nom est public ;
+# pour un nom interne au campus, décommenter « tls internal » (autorité locale de Caddy, à installer sur les terminaux).
+# Terminaux Android 6 ET téléphones (QR-code de démarrage) : voir docs/AUDIT_SECURITE.md, « Certificat ».
+{$DOMAIN} {
+	# tls internal
+	# Compression réservée aux fichiers statiques : jamais sur les réponses d'API (jetons, données personnelles ;
+	# famille d'attaques BREACH) ni sur le direct (/events), qu'elle retarderait.
+	@static path /admin/* /docs/assets/*
+	encode @static gzip
+	request_body {
+		max_size 1MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy famoco:8000
+}

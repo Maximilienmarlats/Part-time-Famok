@@ -1,0 +1,24 @@
+{
+  "famocos": [
+    {
+      "id": 1,
+      "nom": "Famoco Saint-Denis 01 — fictif",
+      "room_id": 1
+    },
+    {
+      "id": 2,
+      "nom": "Famoco Saint-Denis 02 — fictif",
+      "room_id": 1
+    },
+    {
+      "id": 3,
+      "nom": "Famoco Saint-Denis 03 — fictif",
+      "room_id": 2
+    },
+    {
+      "id": 4,
+      "nom": "Famoco Saint-Denis 04 — fictif",
+      "room_id": 3
+    }
+  ]
+}

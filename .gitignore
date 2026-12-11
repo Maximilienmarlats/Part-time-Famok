@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+data/
+*.sqlite3*
+.coverage
+htmlcov/
+
+# Android
+famoco_app/.gradle/
+famoco_app/build/
+famoco_app/app/build/
+famoco_app/local.properties
+famoco_app/.idea/
+*.apk
