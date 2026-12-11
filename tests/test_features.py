@@ -413,6 +413,14 @@ def test_live_max_seconds_is_validated(settings, epitech):
                 pass
 
 
+def test_env_example_has_no_comment_after_an_empty_value():
+    # Docker Compose lit « NOM=   # texte » comme la valeur « # texte » (ex. MIN_APP_VERSION -> Famoco ne démarre pas).
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8")
+    assert re.findall(r"(?m)^([A-Z_][A-Z0-9_]*)=[ \t]+#", text) == []
+
+
 def test_init_env_completes_a_v1_env_without_touching_existing_keys(tmp_path):
     import shutil
     import stat

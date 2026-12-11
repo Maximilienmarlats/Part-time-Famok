@@ -1,17 +1,15 @@
 package fr.epitech.famoco.presence;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
+import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.Charset;
 
 import fr.epitech.famoco.presence.api.ApiClient;
@@ -24,7 +22,7 @@ import static org.junit.Assert.fail;
 
 /** Pannes réseau et réponses anormales : jamais d'exception brute, toujours un message en français. */
 public class ApiClientErrorsTest {
-    private HttpServer server;
+    private MiniServer server;
     private volatile int status;
     private volatile String body;
     private volatile long delayMs;
@@ -33,34 +31,27 @@ public class ApiClientErrorsTest {
 
     @Before
     public void startServer() throws IOException {
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/", new HttpHandler() {
+        server = new MiniServer(new MiniServer.Handler() {
             @Override
-            public void handle(HttpExchange exchange) throws IOException {
-                lastToken = exchange.getRequestHeaders().getFirst("X-Device-Token");
+            public void handle(String token, OutputStream out) throws IOException {
+                lastToken = token;
                 try {
                     Thread.sleep(delayMs);
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                 }
-                byte[] bytes = body.getBytes(Charset.forName("UTF-8"));
-                if (location != null) exchange.getResponseHeaders().set("Location", location);
-                exchange.sendResponseHeaders(status, bytes.length);
-                OutputStream out = exchange.getResponseBody();
-                out.write(bytes);
-                out.close();
+                MiniServer.respond(out, status, location, body);
             }
         });
-        server.start();
     }
 
     @After
-    public void stopServer() {
-        server.stop(0);
+    public void stopServer() throws IOException {
+        server.stop();
     }
 
     private ApiClient client(String token) {
-        return new ApiClient("http://127.0.0.1:" + server.getAddress().getPort() + "/", 1, token, 1000, 500);
+        return new ApiClient("http://127.0.0.1:" + server.port() + "/", 1, token, 1000, 500);
     }
 
     private ApiException failing(ApiClient api) {
@@ -136,20 +127,17 @@ public class ApiClientErrorsTest {
     @Test
     public void redirectIsRefusedAndTokenNeverLeavesTheServer() throws IOException {
         final String[] leaked = {null};
-        HttpServer elsewhere = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        elsewhere.createContext("/", new HttpHandler() {
+        MiniServer elsewhere = new MiniServer(new MiniServer.Handler() {
             @Override
-            public void handle(HttpExchange exchange) throws IOException {
-                leaked[0] = exchange.getRequestHeaders().getFirst("X-Device-Token");
-                exchange.sendResponseHeaders(200, -1);
-                exchange.close();
+            public void handle(String token, OutputStream out) throws IOException {
+                leaked[0] = token;
+                MiniServer.respond(out, 200, null, "");
             }
         });
-        elsewhere.start();
         try {
             status = 302;
             body = "";
-            location = "http://127.0.0.1:" + elsewhere.getAddress().getPort() + "/famocos/1";
+            location = "http://127.0.0.1:" + elsewhere.port() + "/famocos/1";
             ApiException e = failing(client("jeton"));
             assertEquals(ApiException.Kind.HTTP, e.kind);
             assertEquals(302, e.status);
@@ -157,12 +145,83 @@ public class ApiClientErrorsTest {
             assertEquals("jeton", lastToken);   // envoyé au serveur configuré…
             assertEquals(null, leaked[0]);      // …jamais à l'adresse de redirection
         } finally {
-            elsewhere.stop(0);
+            elsewhere.stop();
         }
     }
 
     @Test
     public void malformedUrlInSettings() {
         assertEquals(ApiException.Kind.NETWORK, failing(new ApiClient("pas une url", 1, "")).kind);
+    }
+
+    /**
+     * Serveur HTTP minimal sur java.net : com.sun.net.httpserver n'est pas dans android.jar,
+     * donc introuvable quand Gradle compile les tests unitaires.
+     */
+    private static final class MiniServer {
+        interface Handler {
+            void handle(String deviceToken, OutputStream out) throws IOException;
+        }
+
+        private final ServerSocket socket;
+
+        MiniServer(final Handler handler) throws IOException {
+            socket = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+            Thread thread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    while (!socket.isClosed()) {
+                        try (Socket client = socket.accept()) {
+                            handler.handle(readDeviceToken(client.getInputStream()), client.getOutputStream());
+                        } catch (IOException ignored) {
+                            // client parti (délai dépassé) ou serveur arrêté
+                        }
+                    }
+                }
+            });
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        int port() {
+            return socket.getLocalPort();
+        }
+
+        void stop() throws IOException {
+            socket.close();
+        }
+
+        /** Lit les en-têtes de la requête (GET, sans corps) et renvoie X-Device-Token, ou null. */
+        private static String readDeviceToken(InputStream in) throws IOException {
+            String token = null;
+            StringBuilder line = new StringBuilder();
+            int c;
+            while ((c = in.read()) != -1) {
+                if (c == '\r') continue;
+                if (c != '\n') {
+                    line.append((char) c);
+                    continue;
+                }
+                if (line.length() == 0) break; // fin des en-têtes
+                int colon = line.indexOf(":");
+                if (colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase("X-Device-Token")) {
+                    token = line.substring(colon + 1).trim();
+                }
+                line.setLength(0);
+            }
+            return token;
+        }
+
+        static void respond(OutputStream out, int status, String location, String body) throws IOException {
+            byte[] bytes = body.getBytes(Charset.forName("UTF-8"));
+            String head = "HTTP/1.1 " + status + " Test\r\n"
+                    + (location != null ? "Location: " + location + "\r\n" : "")
+                    + "Content-Type: application/json\r\n"
+                    + "Content-Length: " + bytes.length + "\r\n"
+                    + "Connection: close\r\n\r\n";
+            out.write(head.getBytes(Charset.forName("ISO-8859-1")));
+            out.write(bytes);
+            out.flush();
+        }
     }
 }

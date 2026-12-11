@@ -139,7 +139,7 @@ famoco_app/tools/build_apk.sh release    # -> APK non signé, ou signé si KEYST
 
 La clé de signature release doit rester hors du dépôt (variables d'environnement ou `~/.gradle/gradle.properties`). La clé debug est générée localement dans `famoco_app/build/` (ignoré par Git).
 
-**Tests JVM** : `famoco_app/tools/run_jvm_tests.sh`, ou dans Android Studio (tâche Gradle `test`). Le dépôt ne contient pas le script `gradlew` (seulement `gradle-wrapper.properties`) : Android Studio le gère, sinon `gradle wrapper` le génère avec Gradle 8.7 installé. Avec une URL (`tools/run_jvm_tests.sh http://localhost:8000`, bases de démo neuves), un appel complet est joué contre l'API réelle avec le lecteur simulé.
+**Tests JVM** : `famoco_app/tools/run_jvm_tests.sh`, ou dans Android Studio (tâche Gradle `test`). En ligne de commande : `cd famoco_app && ./gradlew build` (wrapper Gradle 8.7 fourni ; SDK Android via `ANDROID_HOME` ou `sdk.dir` dans `local.properties`). Avec une URL (`tools/run_jvm_tests.sh http://localhost:8000`, bases de démo neuves), un appel complet est joué contre l'API réelle avec le lecteur simulé.
 
 ## 10. Installer et tester
 
